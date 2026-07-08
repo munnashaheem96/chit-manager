@@ -311,11 +311,16 @@ export async function exportTableAsImage(tableId, currentMonthIndex, MONTHS) {
           cell.style.borderColor = borderColor;
           
           // Force specific colors on key columns/rows if in dark mode
-          if (i === 0 || i === 1) {
-            cell.style.backgroundColor = isLight ? "#ffffff" : "#111827";
-          }
-          if (row.classList.contains("summary-row")) {
-            cell.style.backgroundColor = isLight ? "#ffffff" : "#111827";
+          if (row.classList.contains("lot-received-row")) {
+            cell.style.setProperty("background-color", "var(--color-received-row-bg)", "important");
+            cell.style.setProperty("color", "#ffffff", "important");
+          } else {
+            if (i === 0 || i === 1) {
+              cell.style.backgroundColor = isLight ? "#ffffff" : "#111827";
+            }
+            if (row.classList.contains("summary-row")) {
+              cell.style.backgroundColor = isLight ? "#ffffff" : "#111827";
+            }
           }
         }
       }

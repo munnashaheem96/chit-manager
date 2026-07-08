@@ -31,6 +31,9 @@
   --color-advance-bg: rgba(59, 130, 246, 0.15);
   --color-advance-border: rgba(59, 130, 246, 0.3);
   
+  --color-received-row-bg: #15803d;
+  --color-received-row-hover-bg: #166534;
+  
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
@@ -67,6 +70,9 @@
   --color-advance: #2563eb;
   --color-advance-bg: rgba(37, 99, 235, 0.12);
   --color-advance-border: rgba(37, 99, 235, 0.25);
+  
+  --color-received-row-bg: #16a34a;
+  --color-received-row-hover-bg: #15803d;
 }
 
 * {
@@ -566,6 +572,20 @@ body {
 .status-advance {
   background-color: var(--color-advance-bg) !important;
   color: var(--color-advance);
+}
+
+/* Lot Received Row (Green background and white text on Excel table) */
+.excel-table tbody tr.lot-received-row td {
+  background-color: var(--color-received-row-bg) !important;
+  color: #ffffff !important;
+}
+
+.excel-table tbody tr.lot-received-row:hover td {
+  background-color: var(--color-received-row-hover-bg) !important;
+}
+
+.excel-table tbody tr.lot-received-row td .cell-value {
+  color: #ffffff !important;
 }
 
 /* Summary Rows */

@@ -87,6 +87,10 @@ export function renderBoard(db) {
     tr.dataset.memberId = member.id;
     tr.dataset.rowIndex = rIdx;
 
+    if (lotWinners.has(member.serialNo)) {
+      tr.classList.add("lot-received-row");
+    }
+
     // SL No
     const tdSl = document.createElement("td");
     tdSl.textContent = member.serialNo;
