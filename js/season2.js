@@ -634,6 +634,57 @@ export function initSeason2Board(db, members, ledgers, bookings, payments = []) 
   }
   const ledgerMap = new Map(ledgers.map((ledger) => [ledger.memberId, ledger]));
   const ledgerMapForExport = (memberId) => ledgerMap.get(memberId) || emptyLedger(memberId);
+  const mobileMonths = document.getElementById("season2-mobile-months");
+  const mobileMonthSelect = document.getElementById("season2-mobile-month-select");
+
+  const renderMobileMonths = (selectedMonth) => {
+    if (!mobileMonths) return;
+    mobileMonths.replaceChildren();
+    const monthIndex = MONTHS.indexOf(selectedMonth);
+    if (monthIndex < 0) return;
+    const month = MONTHS[monthIndex];
+      const monthBox = document.createElement("section");
+      monthBox.className = "season2-mobile-month-box";
+      if (monthIndex === getCurrentSeasonMonth()) monthBox.classList.add("current");
+      const monthHeader = document.createElement("header");
+      const monthTotal = members.reduce((sum, member) => {
+        const ledger = ledgerMap.get(member.id) || emptyLedger(member.id);
+        return sum + (Number(ledger[month]) || 0);
+      }, 0);
+      monthHeader.innerHTML = `<div><strong>${month}</strong><small>${members.length} members</small></div><b>${formatCurrency(monthTotal)}</b>`;
+      monthBox.appendChild(monthHeader);
+
+      const memberList = document.createElement("div");
+      memberList.className = "season2-mobile-member-list";
+      [...members]
+        .sort((a, b) => a.serialNo - b.serialNo)
+        .forEach((member) => {
+          const ledger = ledgerMap.get(member.id) || emptyLedger(member.id);
+          const paid = Number(ledger[month]) || 0;
+          const memberBox = document.createElement("button");
+          memberBox.type = "button";
+          memberBox.className = "season2-mobile-member-box";
+          memberBox.classList.add(paid >= MONTHLY_CONTRIBUTION ? "paid" : paid > 0 ? "partial" : monthIndex <= getCurrentSeasonMonth() ? "overdue" : "upcoming");
+          memberBox.innerHTML = `<span><strong>${member.name}</strong><small>${member.id}</small></span><b>${paid ? formatCurrency(paid) : "—"}</b>`;
+          memberBox.addEventListener("click", () => openSeason2PaymentDialog(db, member, month, paid, payments));
+          memberList.appendChild(memberBox);
+        });
+      monthBox.appendChild(memberList);
+      mobileMonths.appendChild(monthBox);
+  };
+
+  if (mobileMonthSelect) {
+    mobileMonthSelect.replaceChildren();
+    MONTHS.forEach((month) => mobileMonthSelect.appendChild(new Option(month, month)));
+    const currentIndex = getCurrentSeasonMonth();
+    const defaultMonth = MONTHS[currentIndex >= 0 ? currentIndex : 0];
+    mobileMonthSelect.value = defaultMonth;
+    renderMobileMonths(defaultMonth);
+    mobileMonthSelect.onchange = () => renderMobileMonths(mobileMonthSelect.value);
+  } else {
+    const currentIndex = getCurrentSeasonMonth();
+    renderMobileMonths(MONTHS[currentIndex >= 0 ? currentIndex : 0]);
+  }
   const imageButton = document.getElementById("season2-board-download-image");
   if (imageButton) {
     imageButton.onclick = async () => {

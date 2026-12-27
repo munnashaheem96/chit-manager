@@ -2272,10 +2272,134 @@ body.guest-mode .lot-table td:last-child {
 /* ==========================================================================
    MOBILE & TABLET RESPONSIVE STYLES
    ========================================================================== */
+.season2-mobile-board-tools,
+.season2-mobile-months { display: none; }
+
+.mobile-bottom-nav { display: none; }
+
 @media (max-width: 768px) {
+  body { overflow: hidden; }
+  .main-content { width: 100%; min-width: 0; }
+  .view-container { width: 100%; min-width: 0; overflow-x: hidden; padding-bottom: 104px; }
+  .season2-mobile-board-tools {
+    display: grid;
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .season2-mobile-month-picker {
+    display: grid;
+    gap: 5px;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .season2-mobile-month-picker select {
+    width: 100%;
+    height: 44px;
+    border: 1px solid #dfe3e8;
+    border-radius: 10px;
+    background: #fff;
+    padding: 0 12px;
+    color: #0f172a;
+    font: 600 14px 'Outfit', sans-serif;
+  }
+  .season2-mobile-months { display: grid; gap: 12px; }
+  .season2-mobile-month-box {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 10px;
+    box-shadow: 0 2px 8px rgba(15,23,42,.06);
+    overflow: hidden;
+  }
+  .season2-mobile-month-box.current { border-color: #6366f1; box-shadow: 0 0 0 2px rgba(99,102,241,.12); }
+  .season2-mobile-month-box header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2px 2px 10px;
+  }
+  .season2-mobile-month-box header div { display: grid; gap: 1px; }
+  .season2-mobile-month-box header strong { color: #0f172a; font-size: 15px; }
+  .season2-mobile-month-box header small { color: #94a3b8; font-size: 10px; }
+  .season2-mobile-month-box header b { color: #4f46e5; font-size: 13px; }
+  .season2-mobile-member-list { display: grid; gap: 6px; }
+  .season2-mobile-member-box {
+    width: 100%;
+    min-height: 52px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    text-align: left;
+  }
+  .season2-mobile-member-box span { display: grid; min-width: 0; }
+  .season2-mobile-member-box strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+  .season2-mobile-member-box small { font: 500 10px 'JetBrains Mono', monospace; opacity: .7; }
+  .season2-mobile-member-box b { flex: 0 0 auto; font-size: 13px; }
+  .season2-mobile-member-box.paid { background: #dcfce7; color: #166534; }
+  .season2-mobile-member-box.partial { background: #fef3c7; color: #92400e; }
+  .season2-mobile-member-box.overdue { background: #fee2e2; color: #b91c1c; }
+  .season2-mobile-member-box.upcoming { background: #f1f5f9; color: #64748b; }
+  #season2-board-view > .season2-table-wrapper,
+  #season2-board-view > .season2-status-legend { display: none; }
+  .sidebar { display: none; }
+  .mobile-bottom-nav {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: 8px;
+    height: 64px;
+    z-index: 1200;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    background: rgba(255,255,255,.96);
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    box-shadow: 0 8px 30px rgba(15,23,42,.18);
+    backdrop-filter: blur(14px);
+  }
+  .mobile-bottom-nav button {
+    border: 0;
+    background: transparent;
+    color: #64748b;
+    display: grid;
+    place-content: center;
+    gap: 3px;
+    font: 600 9px 'Outfit', sans-serif;
+  }
+  .mobile-bottom-nav i { font-size: 17px; }
+  .mobile-bottom-nav button.active { color: #4f46e5; }
+  .mobile-bottom-nav button.active i {
+    background: #eef2ff;
+    width: 34px;
+    height: 28px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+  }
+  .season2-page-heading { width: 100%; }
+  .season2-board-actions { display: grid; grid-template-columns: 1fr; }
+  .season2-board-actions button { width: 100%; }
+  .season2-table-wrapper {
+    width: 100%;
+    max-width: calc(100vw - 16px);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .season2-board-table { min-width: 1180px; }
+  .season2-status-legend { gap: 10px; }
+  .season2-mobile-scroll-hint { display: block !important; color: #64748b; font-size: 12px; }
+  .season2-payment-dialog-card { max-height: 88vh; overflow-y: auto; }
   .season2-layout {
     grid-template-columns: 1fr;
   }
+
+  .season2-mobile-scroll-hint { display: none; }
 
   .season2-payment-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -2572,6 +2696,20 @@ body.guest-mode .lot-table td:last-child {
 }
 
 @media (max-width: 480px) {
+  .top-header { padding: 0 10px; gap: 6px; }
+  .header-title-area { min-width: 0; flex: 1; }
+  .header-title-area h2 { font-size: 1rem; }
+  .season-switcher { display: none; }
+  .view-container { padding: 10px 8px 104px; }
+  .season2-page-heading { padding: 14px; border-radius: 10px; }
+  .season2-page-heading h3 { font-size: 1.1rem; }
+  .season2-page-heading p { font-size: .82rem; line-height: 1.35; }
+  .season2-table-wrapper { max-width: calc(100vw - 16px); border-radius: 8px; }
+  .season2-status-legend { font-size: 11px; }
+  .season2-payment-dialog { width: calc(100% - 16px); max-height: 92vh; }
+  .season2-payment-dialog-card { padding: 18px 14px; }
+  .season2-dialog-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .season2-payment-dialog-card input { font-size: 16px; }
   .season2-overview,
   .season2-payment-card,
   .season2-payment-history,

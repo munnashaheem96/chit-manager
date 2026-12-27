@@ -122,6 +122,14 @@
       </div>
     </aside>
 
+    <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+      <button type="button" data-view="season2-board" class="active"><i class="fas fa-table"></i><span>Board</span></button>
+      <button type="button" data-view="season2-members"><i class="fas fa-user-circle"></i><span>Members</span></button>
+      <button type="button" data-view="season2-lots"><i class="fas fa-trophy"></i><span>Lots</span></button>
+      <button type="button" data-view="season2-dashboard"><i class="fas fa-chart-pie"></i><span>Dashboard</span></button>
+      <button type="button" data-view="season2-reports"><i class="fas fa-file-lines"></i><span>Reports</span></button>
+    </nav>
+
     <!-- Main Content Area -->
     <main class="main-content">
       
@@ -399,6 +407,7 @@
               <h3>Season 2 Contribution Board</h3>
               <p>Monthly member contributions for January–December 2027.</p>
             </div>
+            <p class="season2-mobile-scroll-hint"><i class="fas fa-arrows-alt-h"></i> Swipe the table horizontally</p>
             <div class="season2-board-actions">
               <button id="season2-board-download-image" class="btn-secondary" type="button">
                 <i class="fas fa-image"></i> Download table image
@@ -406,6 +415,13 @@
               <button id="season2-board-pay-now" class="btn-primary" type="button">Pay contribution</button>
             </div>
           </div>
+          <div class="season2-mobile-board-tools">
+            <label class="season2-mobile-month-picker">
+              <span>Month</span>
+              <select id="season2-mobile-month-select" aria-label="Select month"></select>
+            </label>
+          </div>
+          <div id="season2-mobile-months" class="season2-mobile-months"></div>
           <div class="season2-table-wrapper">
             <table id="season2-board-table" class="season2-data-table season2-board-table">
               <thead id="season2-board-head"></thead>

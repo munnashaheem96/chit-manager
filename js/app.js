@@ -446,6 +446,9 @@ function navigateToView(viewName) {
 
   activeView = viewName;
   menuItems.forEach(item => item.classList.toggle("active", item === selectedItem));
+  document.querySelectorAll(".mobile-bottom-nav [data-view]").forEach(item => {
+    item.classList.toggle("active", item.dataset.view === viewName);
+  });
 
   document.querySelectorAll(".app-view").forEach(view => {
     view.classList.toggle("active", view.id === `${viewName}-view`);
@@ -746,6 +749,12 @@ function setupMobileSidebar() {
   menuItems.forEach(item => {
     item.addEventListener("click", () => {
       closeSidebar();
+    });
+  });
+
+  document.querySelectorAll(".mobile-bottom-nav [data-view]").forEach(item => {
+    item.addEventListener("click", () => {
+      navigateToView(item.dataset.view);
     });
   });
 }
