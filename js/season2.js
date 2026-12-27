@@ -623,7 +623,7 @@ async function addSeason2Payment(db, member, month, amount, paymentDate, note) {
   });
 }
 
-export function initSeason2Board(members, ledgers, bookings) {
+export function initSeason2Board(db, members, ledgers, bookings, payments = []) {
   const head = document.getElementById("season2-board-head");
   const body = document.getElementById("season2-board-body");
   const foot = document.getElementById("season2-board-foot");
@@ -632,25 +632,49 @@ export function initSeason2Board(members, ledgers, bookings) {
   if (payButton) {
     payButton.hidden = true;
   }
+  const ledgerMap = new Map(ledgers.map((ledger) => [ledger.memberId, ledger]));
+  const ledgerMapForExport = (memberId) => ledgerMap.get(memberId) || emptyLedger(memberId);
   const imageButton = document.getElementById("season2-board-download-image");
   if (imageButton) {
     imageButton.onclick = async () => {
       imageButton.disabled = true;
       try {
-        await exportTableAsImage("season2-board-table", MONTHS.length - 1, MONTHS, {
+        let duesMonthIndex = getCurrentSeasonMonth();
+        if (duesMonthIndex < 0) duesMonthIndex = 0;
+        if (duesMonthIndex >= MONTHS.length) duesMonthIndex = MONTHS.length - 1;
+        const currentMonth = MONTHS[duesMonthIndex];
+        const currentFullyPaid = members.every((member) => {
+          const ledger = ledgerMapForExport(member.id);
+          return (Number(ledger[currentMonth]) || 0) >= MONTHLY_CONTRIBUTION;
+        });
+        if (currentFullyPaid && duesMonthIndex < MONTHS.length - 1) duesMonthIndex += 1;
+
+        const duesMonth = MONTHS[duesMonthIndex];
+        const duesRows = members.map((member) => {
+          const ledger = ledgerMapForExport(member.id);
+          const paid = Number(ledger[duesMonth]) || 0;
+          return {
+            id: member.id,
+            name: member.name,
+            paid,
+            due: Math.max(0, MONTHLY_CONTRIBUTION - paid)
+          };
+        });
+
+        await exportTableAsImage("season2-board-table", duesMonthIndex, MONTHS, {
           title: "KL2 KURI — SEASON 2",
           year: YEAR,
-          description: "Member contribution status · January–December 2027",
-          fileName: "KL2_Kuri_Season_2_Contribution_Board_2027.png",
-          fullYear: true
+          description: `${duesMonth} ${YEAR} dues`,
+          fileName: `KL2_Kuri_${duesMonth}_${YEAR}_Dues.png`,
+          duesOnly: true,
+          duesRows,
+          duesMonth
         });
       } finally {
         imageButton.disabled = false;
       }
     };
   }
-
-  const ledgerMap = new Map(ledgers.map((ledger) => [ledger.memberId, ledger]));
   const winners = new Set(bookings.map((booking) => booking.winnerMemberId).filter(Boolean));
   const totals = Object.fromEntries(MONTHS.map((month) => [month, 0]));
   head.replaceChildren();
@@ -658,10 +682,13 @@ export function initSeason2Board(members, ledgers, bookings) {
   foot.replaceChildren();
 
   const headerRow = document.createElement("tr");
-  ["ID", "Member", ...MONTHS.map((month) => month.slice(0, 3).toUpperCase()), "Total paid", "Lot"].forEach((label) => {
+  ["ID", "Member", ...MONTHS.map((month) => month.slice(0, 3).toUpperCase()), "Total paid", "Lot"].forEach((label, index) => {
     const heading = document.createElement("th");
     heading.textContent = label;
     heading.className = "season2-sticky-heading";
+    if (index >= 2 && index < 14 && MONTHS[index - 2] === MONTHS[getCurrentSeasonMonth()]) {
+      heading.classList.add("season2-current-month");
+    }
     headerRow.appendChild(heading);
   });
   head.appendChild(headerRow);
@@ -671,13 +698,31 @@ export function initSeason2Board(members, ledgers, bookings) {
     const row = document.createElement("tr");
     appendCell(row, member.id, "season2-member-id");
     appendCell(row, member.name, "season2-member-name");
+    if (winners.has(member.id)) row.classList.add("lot-received-row");
     MONTHS.forEach((month) => {
       const paid = Number(ledger[month]) || 0;
       totals[month] += paid;
-      const cell = appendCell(row, paid ? formatCurrency(paid) : "—", "season2-month-cell");
-      if (paid >= MONTHLY_CONTRIBUTION) cell.classList.add("status-paid");
-      else if (paid > 0) cell.classList.add("status-partial");
-      else if (MONTHS.indexOf(month) <= getCurrentSeasonMonth()) cell.classList.add("status-due");
+      const cell = appendCell(row, "", "season2-month-cell");
+      const tile = document.createElement("button");
+      tile.type = "button";
+      tile.className = "season2-status-tile";
+      const monthIndex = MONTHS.indexOf(month);
+      if (paid >= MONTHLY_CONTRIBUTION) {
+        tile.classList.add("paid");
+        tile.innerHTML = `<span aria-hidden="true">✓</span><strong>${formatCurrency(paid)}</strong>`;
+      } else if (paid > 0) {
+        tile.classList.add("partial");
+        tile.innerHTML = `<strong>${formatCurrency(paid)}</strong>`;
+      } else if (monthIndex <= getCurrentSeasonMonth()) {
+        tile.classList.add("overdue");
+        tile.innerHTML = "<strong>—</strong>";
+      } else {
+        tile.classList.add("upcoming");
+        tile.innerHTML = "<strong>—</strong>";
+      }
+      tile.setAttribute("aria-label", `${member.name}, ${month}, ${formatCurrency(paid)} paid`);
+      tile.addEventListener("click", () => openSeason2PaymentDialog(db, member, month, paid, payments));
+      cell.appendChild(tile);
     });
     appendCell(row, formatCurrency(getPaidAmount(ledger)), "season2-total-cell");
     appendCell(row, winners.has(member.id) ? "Winner" : "—", winners.has(member.id) ? "season2-winner" : "");
@@ -692,6 +737,53 @@ export function initSeason2Board(members, ledgers, bookings) {
   appendCell(totalRow, formatCurrency(Object.values(totals).reduce((sum, amount) => sum + amount, 0)));
   appendCell(totalRow, "");
   foot.appendChild(totalRow);
+}
+
+function openSeason2PaymentDialog(db, member, month, paid, payments) {
+  const dialog = document.getElementById("season2-payment-dialog");
+  const form = document.getElementById("season2-payment-dialog-form");
+  if (!dialog || !form) return;
+  const remaining = Math.max(0, MONTHLY_CONTRIBUTION - paid);
+  document.getElementById("season2-payment-dialog-member").textContent = `${member.id} — ${member.name}`;
+  document.getElementById("season2-payment-dialog-slot").textContent = member.id;
+  document.getElementById("season2-payment-dialog-month").textContent = month;
+  document.getElementById("season2-payment-dialog-paid").textContent = formatCurrency(paid);
+  document.getElementById("season2-payment-dialog-remaining").textContent = formatCurrency(remaining);
+  const amountInput = document.getElementById("season2-payment-dialog-amount");
+  amountInput.value = remaining || "";
+  amountInput.max = remaining || undefined;
+  const dateInput = document.getElementById("season2-payment-dialog-date");
+  dateInput.value = new Date().toISOString().slice(0, 10);
+  document.getElementById("season2-payment-dialog-note").value = "";
+
+  const history = document.getElementById("season2-payment-dialog-history");
+  history.replaceChildren();
+  const transactions = payments
+    .filter((payment) => payment.memberId === member.id && payment.month === month)
+    .sort((a, b) => (b.paymentDate || "").localeCompare(a.paymentDate || ""));
+  if (transactions.length === 0) {
+    history.textContent = "No transactions recorded.";
+  } else {
+    transactions.forEach((payment) => {
+      const item = document.createElement("div");
+      item.textContent = `${payment.paymentDate || ""} · ${formatCurrency(payment.amount)}${payment.note ? ` · ${payment.note}` : ""}`;
+      history.appendChild(item);
+    });
+  }
+
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    const amount = Number(amountInput.value);
+    try {
+      await addSeason2Payment(db, member, month, amount, dateInput.value, document.getElementById("season2-payment-dialog-note").value);
+      showToast(`${member.name} — ${month}: payment saved`, "success");
+      dialog.close();
+    } catch (error) {
+      showToast(error.message, "error");
+    }
+  };
+  if (typeof dialog.showModal === "function") dialog.showModal();
+  else dialog.setAttribute("open", "");
 }
 
 export function initSeason2Payments(db, members, payments) {

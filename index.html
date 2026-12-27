@@ -413,7 +413,41 @@
               <tfoot id="season2-board-foot"></tfoot>
             </table>
           </div>
+          <div class="season2-status-legend" aria-label="Contribution status legend">
+            <span><i class="legend-dot paid"></i>Fully paid</span>
+            <span><i class="legend-dot partial"></i>Partially paid</span>
+            <span><i class="legend-dot overdue"></i>Overdue / unpaid</span>
+            <span><i class="legend-dot upcoming"></i>Upcoming</span>
+          </div>
         </div>
+
+        <dialog id="season2-payment-dialog" class="season2-payment-dialog">
+          <form id="season2-payment-dialog-form" class="season2-payment-dialog-card">
+            <button type="button" id="season2-payment-dialog-close" class="season2-dialog-close" aria-label="Close">&times;</button>
+            <h3>Record contribution</h3>
+            <p id="season2-payment-dialog-member" class="season2-dialog-member"></p>
+            <div class="season2-dialog-summary">
+              <div><span>Slot ID</span><strong id="season2-payment-dialog-slot">—</strong></div>
+              <div><span>Month</span><strong id="season2-payment-dialog-month">—</strong></div>
+              <div><span>Paid</span><strong id="season2-payment-dialog-paid">—</strong></div>
+              <div><span>Remaining</span><strong id="season2-payment-dialog-remaining">—</strong></div>
+            </div>
+            <label>Payment amount
+              <input id="season2-payment-dialog-amount" type="number" min="1" step="1" required>
+            </label>
+            <label>Payment date
+              <input id="season2-payment-dialog-date" type="date" required>
+            </label>
+            <label>Note
+              <input id="season2-payment-dialog-note" type="text" maxlength="120" placeholder="UPI / cash / reference">
+            </label>
+            <button class="btn-primary" type="submit">Save payment</button>
+            <div class="season2-dialog-history">
+              <h4>Transaction history</h4>
+              <div id="season2-payment-dialog-history"></div>
+            </div>
+          </form>
+        </dialog>
 
         <div id="season2-members-view" class="app-view">
           <div class="season2-page-heading">
@@ -780,5 +814,10 @@
   <!-- Main JS Modules -->
   <script src="js/install.js"></script>
   <script type="module" src="js/app.js"></script>
+  <script>
+    document.getElementById("season2-payment-dialog-close")?.addEventListener("click", () => {
+      document.getElementById("season2-payment-dialog")?.close();
+    });
+  </script>
 </body>
 </html>

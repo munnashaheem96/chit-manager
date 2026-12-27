@@ -347,6 +347,85 @@ export async function exportTableAsImage(tableId, currentMonthIndex, MONTHS, opt
 
     exportContainer.appendChild(header);
 
+    if (options.statusLegend) {
+      const legend = document.createElement("div");
+      legend.style.display = "flex";
+      legend.style.gap = "18px";
+      legend.style.flexWrap = "wrap";
+      legend.style.margin = "0 0 12px";
+      legend.style.fontSize = "12px";
+      legend.innerHTML = '<span>● Fully paid</span><span>● Partially paid</span><span>● Overdue / unpaid</span><span>— Upcoming</span>';
+      exportContainer.appendChild(legend);
+    }
+
+    if (options.duesOnly) {
+      const duesTable = document.createElement("table");
+      duesTable.style.width = "100%";
+      duesTable.style.borderCollapse = "collapse";
+      duesTable.style.fontFamily = "'Outfit', sans-serif";
+      duesTable.style.fontSize = "13px";
+
+      const head = duesTable.createTHead();
+      const headRow = head.insertRow();
+      ["Member ID", "Member", `${options.duesMonth || "Month"} paid`, "Due"].forEach((label) => {
+        const th = document.createElement("th");
+        th.textContent = label;
+        th.style.padding = "9px 12px";
+        th.style.background = "#4f46e5";
+        th.style.color = "#ffffff";
+        th.style.textAlign = "left";
+        th.style.border = `1px solid ${borderColor}`;
+        headRow.appendChild(th);
+      });
+
+      const body = duesTable.createTBody();
+      (options.duesRows || []).forEach((rowData) => {
+        const row = body.insertRow();
+        [rowData.id, rowData.name, `₹${Number(rowData.paid).toLocaleString("en-IN")}`, `₹${Number(rowData.due).toLocaleString("en-IN")}`].forEach((value) => {
+          const td = row.insertCell();
+          td.textContent = value;
+          td.style.padding = "8px 12px";
+          td.style.border = `1px solid ${borderColor}`;
+          td.style.color = textColor;
+          if (Number(rowData.due) === 0) {
+            td.style.background = "#dcfce7";
+            td.style.color = "#166534";
+          } else {
+            td.style.background = isLight ? "#ffffff" : "#111827";
+          }
+        });
+      });
+      if (!options.duesRows || options.duesRows.length === 0) {
+        const row = body.insertRow();
+        const td = row.insertCell();
+        td.colSpan = 4;
+        td.textContent = "No dues for this month.";
+        td.style.padding = "12px";
+        td.style.textAlign = "center";
+        td.style.border = `1px solid ${borderColor}`;
+        td.style.color = textColor;
+      }
+      exportContainer.appendChild(duesTable);
+      document.body.appendChild(exportContainer);
+
+      const canvas = await html2canvas(exportContainer, {
+        backgroundColor: bgColor,
+        scale: 2,
+        logging: false,
+        useCORS: true
+      });
+      document.body.removeChild(exportContainer);
+      const imgData = canvas.toDataURL("image/png");
+      const link = document.createElement("a");
+      link.download = options.fileName || "KL2_Kuri_Dues.png";
+      link.href = imgData;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast("Image downloaded successfully!", "success");
+      return;
+    }
+
     // Clone the table
     const clonedTable = table.cloneNode(true);
     

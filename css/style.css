@@ -1828,7 +1828,138 @@ body.guest-mode .lot-table td:last-child {
 }
 
 .season2-board-table {
-  min-width: 1120px;
+  width: 100%;
+  min-width: 1180px;
+  table-layout: fixed;
+}
+
+.season2-board-table th,
+.season2-board-table td {
+  height: 52px;
+  padding: 7px 8px;
+  text-align: center;
+  vertical-align: middle;
+  border-right: 1px solid #edf0f3;
+}
+
+.season2-board-table th:nth-child(n+3):nth-child(-n+14),
+.season2-board-table td:nth-child(n+3):nth-child(-n+14) {
+  width: 92px;
+  min-width: 92px;
+  max-width: 92px;
+}
+
+.season2-board-table .season2-month-cell {
+  padding: 5px 6px;
+  overflow: hidden;
+}
+
+.season2-status-tile {
+  width: 78px;
+  height: 34px;
+  border: 0;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px 5px;
+  font: 700 0.76rem 'Outfit', sans-serif;
+  cursor: pointer;
+  transition: transform .12s ease, filter .12s ease, box-shadow .12s ease;
+}
+.season2-status-tile:hover { transform: translateY(-1px); filter: brightness(.98); box-shadow: 0 2px 5px rgba(15,23,42,.12); }
+.season2-status-tile:active { transform: translateY(0) scale(.97); }
+.season2-status-tile.paid { background: #dcfce7; color: #166534; }
+.season2-status-tile.partial { background: #fef3c7; color: #92400e; }
+.season2-status-tile.overdue { background: #fee2e2; color: #b91c1c; }
+.season2-status-tile.upcoming { background: #f1f5f9; color: #64748b; }
+.season2-board-table .season2-current-month { background: #4f46e5 !important; color: #fff !important; }
+.season2-status-legend {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 10px 2px 2px;
+  color: #64748b;
+  font-size: 12px;
+}
+.legend-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+.legend-dot.paid { background: #22c55e; }
+.legend-dot.partial { background: #f59e0b; }
+.legend-dot.overdue { background: #ef4444; }
+.legend-dot.upcoming { background: #94a3b8; }
+
+.season2-payment-dialog {
+  border: 0;
+  border-radius: 14px;
+  padding: 0;
+  width: min(440px, calc(100% - 24px));
+  box-shadow: 0 24px 70px rgba(15,23,42,.28);
+}
+.season2-payment-dialog::backdrop { background: rgba(15,23,42,.55); }
+.season2-payment-dialog-card { position: relative; display: grid; gap: 12px; padding: 22px; }
+.season2-dialog-close {
+  position: absolute; top: 8px; right: 12px; border: 0; background: transparent;
+  font-size: 26px; color: #64748b; cursor: pointer;
+}
+.season2-dialog-member { color: #475569; }
+.season2-dialog-summary {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+  background: #f8fafc; border-radius: 8px; padding: 10px;
+}
+.season2-dialog-summary div { display: grid; gap: 2px; }
+.season2-dialog-summary span { color: #64748b; font-size: 11px; }
+.season2-payment-dialog-card label { display: grid; gap: 5px; color: #475569; font-size: 13px; font-weight: 600; }
+.season2-payment-dialog-card input {
+  border: 1px solid #dbe3ef; border-radius: 7px; padding: 9px 10px; font: inherit;
+}
+.season2-dialog-history { border-top: 1px solid #e5e7eb; padding-top: 10px; max-height: 120px; overflow: auto; font-size: 12px; }
+.season2-dialog-history h4 { margin-bottom: 6px; }
+#season2-payment-dialog-history { display: grid; gap: 5px; color: #64748b; }
+
+.season2-board-table th:first-child,
+.season2-board-table td:first-child {
+  width: 88px;
+  text-align: left;
+}
+
+.season2-board-table th:nth-child(2),
+.season2-board-table td:nth-child(2) {
+  width: 170px;
+  text-align: left;
+  position: sticky;
+  left: 88px;
+  z-index: 3;
+  background: #fff;
+}
+
+.season2-board-table th:nth-child(2) { z-index: 5; background: #f8fafc; }
+.season2-board-table th:nth-last-child(2),
+.season2-board-table td:nth-last-child(2) { width: 110px; font-weight: 700; }
+.season2-board-table th:last-child,
+.season2-board-table td:last-child { width: 76px; }
+
+.season2-board-table tbody tr:nth-child(even) td { background: #fbfcfe; }
+.season2-board-table tbody tr:nth-child(even) td:nth-child(2) { background: #fbfcfe; }
+.season2-board-table tbody tr:hover td { background: #f1f5f9; }
+.season2-board-table tbody tr:hover td:nth-child(2) { background: #f1f5f9; }
+
+.season2-board-table tbody tr.lot-received-row td,
+.season2-board-table tbody tr.lot-received-row td:nth-child(2) {
+  background: #dcfce7 !important;
+  color: #166534;
+  border-color: #bbf7d0;
+}
+
+.season2-board-table tbody tr.lot-received-row:hover td,
+.season2-board-table tbody tr.lot-received-row:hover td:nth-child(2) {
+  background: #bbf7d0 !important;
+}
+
+.season2-board-table tbody tr.lot-received-row .season2-member-id,
+.season2-board-table tbody tr.lot-received-row .season2-member-name,
+.season2-board-table tbody tr.lot-received-row .season2-winner {
+  color: #166534;
 }
 
 .season2-data-table th,
@@ -2570,6 +2701,28 @@ body.guest-mode .lot-table td:last-child {
   .season2-board-table th:first-child,
   .season2-board-table td:first-child { position: sticky; left: 0; z-index: 3; }
   .season2-board-table th:first-child { z-index: 4; }
+  .season2-amount-input {
+    width: 68px;
+    min-height: 32px;
+    border: 1px solid #dbe3ef;
+    border-radius: 6px;
+    background: #fff;
+    color: #334155;
+    font: inherit;
+    text-align: center;
+    padding: 5px 7px;
+  }
+  .season2-amount-input:hover,
+  .season2-amount-input:focus {
+    border-color: #93c5fd;
+    background: #fff;
+    outline: 2px solid rgba(37, 99, 235, .12);
+  }
+  .season2-amount-input:disabled {
+    opacity: 1;
+    color: #334155;
+    -webkit-text-fill-color: #334155;
+  }
   .btn-primary,
   .btn-secondary {
     border-radius: 8px;

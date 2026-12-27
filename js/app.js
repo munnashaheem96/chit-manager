@@ -382,7 +382,7 @@ function renderActiveView() {
   } else if (activeView === "lots") {
     initLots(db, globalMembers, globalLedgers, globalLots);
   } else if (activeView === "season2-board") {
-    initSeason2Board(season2Members, season2Ledgers, season2Bookings);
+    initSeason2Board(db, season2Members, season2Ledgers, season2Bookings, season2Payments);
   } else if (activeView === "season2-members") {
     initSeason2Members(db, season2Members, season2Ledgers, season2Payments, season2Bookings);
   } else if (activeView === "season2-lots") {
