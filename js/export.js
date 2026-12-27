@@ -85,7 +85,11 @@ export async function exportBackupJSON(db) {
       members: [],
       payments: [],
       monthlyLedger: [],
-      lots: []
+      lots: [],
+      season2Members: [],
+      season2Bookings: [],
+      season2Ledgers: [],
+      season2Payments: []
     };
 
     // Helper to query all docs in a collection
@@ -103,6 +107,10 @@ export async function exportBackupJSON(db) {
     backup.payments = await getCollectionDocs("payments");
     backup.monthlyLedger = await getCollectionDocs("monthlyLedger");
     backup.lots = await getCollectionDocs("lots");
+    backup.season2Members = await getCollectionDocs("season2Members");
+    backup.season2Bookings = await getCollectionDocs("season2Bookings");
+    backup.season2Ledgers = await getCollectionDocs("season2Ledgers");
+    backup.season2Payments = await getCollectionDocs("season2Payments");
 
     const jsonString = JSON.stringify(backup, null, 2);
     const blob = new Blob([jsonString], { type: "application/json" });
@@ -154,6 +162,10 @@ export async function importBackupJSON(db, file) {
         await purgeCollection("payments");
         await purgeCollection("monthlyLedger");
         await purgeCollection("lots");
+        await purgeCollection("season2Members");
+        await purgeCollection("season2Bookings");
+        await purgeCollection("season2Ledgers");
+        await purgeCollection("season2Payments");
 
         // Seed settings
         const batchSettings = writeBatch(db);
@@ -186,6 +198,42 @@ export async function importBackupJSON(db, file) {
           batchLots.set(doc(db, "lots", id), data);
         });
         await batchLots.commit();
+
+        const batchSeason2Members = writeBatch(db);
+        (backup.season2Members || []).forEach(member => {
+          const { id, ...data } = member;
+          batchSeason2Members.set(doc(db, "season2Members", id), data);
+        });
+        if ((backup.season2Members || []).length > 0) {
+          await batchSeason2Members.commit();
+        }
+
+        const batchSeason2Bookings = writeBatch(db);
+        (backup.season2Bookings || []).forEach(booking => {
+          const { id, ...data } = booking;
+          batchSeason2Bookings.set(doc(db, "season2Bookings", id), data);
+        });
+        if ((backup.season2Bookings || []).length > 0) {
+          await batchSeason2Bookings.commit();
+        }
+
+        const batchSeason2Ledgers = writeBatch(db);
+        (backup.season2Ledgers || []).forEach(ledger => {
+          const { id, ...data } = ledger;
+          batchSeason2Ledgers.set(doc(db, "season2Ledgers", id), data);
+        });
+        if ((backup.season2Ledgers || []).length > 0) {
+          await batchSeason2Ledgers.commit();
+        }
+
+        const batchSeason2Payments = writeBatch(db);
+        (backup.season2Payments || []).forEach(payment => {
+          const { id, ...data } = payment;
+          batchSeason2Payments.set(doc(db, "season2Payments", id), data);
+        });
+        if ((backup.season2Payments || []).length > 0) {
+          await batchSeason2Payments.commit();
+        }
 
         // Seed payments (might be larger, batch in chunks)
         let count = 0;
@@ -224,7 +272,7 @@ export async function importBackupJSON(db, file) {
 }
 
 // Export Table As Image (PNG) up to current month status
-export async function exportTableAsImage(tableId, currentMonthIndex, MONTHS) {
+export async function exportTableAsImage(tableId, currentMonthIndex, MONTHS, options = {}) {
   const table = document.getElementById(tableId);
   if (!table) {
     showToast("Table not found.", "error");
@@ -262,13 +310,24 @@ export async function exportTableAsImage(tableId, currentMonthIndex, MONTHS) {
     header.style.alignItems = "center";
 
     const today = new Date();
-    const currentYear = today.getFullYear();
+    const currentYear = options.year || today.getFullYear();
 
     const titleInfo = document.createElement("div");
-    titleInfo.innerHTML = `
-      <h2 style="margin: 0; font-size: 1.6rem; font-weight: 700; background: linear-gradient(135deg, ${isLight ? '#4f46e5' : '#6366f1'}, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">KL2 KURI BOARD</h2>
-      <p style="margin: 4px 0 0 0; font-size: 0.9rem; color: ${isLight ? '#475569' : '#9ca3af'}; font-weight: 500;">Ledger status up to ${MONTHS[currentMonthIndex]} ${currentYear}</p>
-    `;
+    const title = document.createElement("h2");
+    title.textContent = options.title || "KL2 KURI BOARD";
+    title.style.margin = "0";
+    title.style.fontSize = "1.6rem";
+    title.style.fontWeight = "700";
+    title.style.background = `linear-gradient(135deg, ${isLight ? "#4f46e5" : "#6366f1"}, #818cf8)`;
+    title.style.webkitBackgroundClip = "text";
+    title.style.webkitTextFillColor = "transparent";
+    const description = document.createElement("p");
+    description.textContent = options.description || `Ledger status up to ${MONTHS[currentMonthIndex]} ${currentYear}`;
+    description.style.margin = "4px 0 0";
+    description.style.fontSize = "0.9rem";
+    description.style.color = isLight ? "#475569" : "#9ca3af";
+    description.style.fontWeight = "500";
+    titleInfo.append(title, description);
     header.appendChild(titleInfo);
 
     const logo = document.createElement("div");
@@ -299,7 +358,7 @@ export async function exportTableAsImage(tableId, currentMonthIndex, MONTHS) {
         const cell = cells[i];
         
         // Hide columns after the current month
-        if (i > currentMonthIndex + 2) {
+        if (!options.fullYear && i > currentMonthIndex + 2) {
           cell.remove();
         } else {
           // Remove stickiness of headers/first columns so they render in standard grid flow
@@ -343,7 +402,7 @@ export async function exportTableAsImage(tableId, currentMonthIndex, MONTHS) {
     // Trigger local download of image
     const imgData = canvas.toDataURL("image/png");
     const link = document.createElement("a");
-    link.download = `KL2_Kuri_Board_Status_${MONTHS[currentMonthIndex]}_${currentYear}.png`;
+    link.download = options.fileName || `KL2_Kuri_Board_Status_${MONTHS[currentMonthIndex]}_${currentYear}.png`;
     link.href = imgData;
     document.body.appendChild(link);
     link.click();

@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
 
 :root {
-  /* Dark Mode Default */
+  /* Dark Mode */
   --bg-primary: #0b0f19;
   --bg-secondary: #111827;
   --bg-tertiary: #1f2937;
@@ -41,15 +41,14 @@
 }
 
 .light-mode {
-  /* Light Mode Variables */
-  --bg-primary: #f8fafc;
+  --bg-primary: #f4f7fb;
   --bg-secondary: #ffffff;
   --bg-tertiary: #f1f5f9;
   --bg-glass: rgba(255, 255, 255, 0.85);
   --border-color: rgba(0, 0, 0, 0.08);
   --text-primary: #0f172a;
   --text-secondary: #475569;
-  --text-muted: #94a3b8;
+  --text-muted: #64748b;
   --primary-color: #4f46e5;
   --primary-hover: #4338ca;
   --primary-glow: rgba(79, 70, 229, 0.1);
@@ -240,10 +239,55 @@ body {
   letter-spacing: -0.5px;
 }
 
+.header-title-area {
+  min-width: 0;
+  flex: 1;
+}
+
 .header-actions {
   display: flex;
   align-items: center;
   gap: 16px;
+}
+
+.season-switcher {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 5px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--bg-secondary);
+}
+
+.season-switcher label {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.season-switcher select {
+  min-width: 112px;
+  padding: 6px 24px 6px 4px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.season-switcher:focus-within {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px var(--primary-glow);
+}
+
+.menu-item[hidden] {
+  display: none !important;
 }
 
 /* Icons & Buttons Styling */
@@ -1427,9 +1471,645 @@ body.guest-mode .sidebar-menu [data-view="settings"] {
   display: none !important;
 }
 
+body.guest-mode .season2-admin-controls {
+  display: none !important;
+}
+
 body.guest-mode .lot-table th:last-child,
 body.guest-mode .lot-table td:last-child {
   display: none !important;
+}
+
+.install-dialog {
+  border: 0;
+  border-radius: 18px;
+  padding: 0;
+  max-width: 420px;
+  width: calc(100% - 32px);
+  box-shadow: 0 24px 70px rgba(15, 23, 42, .28);
+}
+.install-dialog::backdrop { background: rgba(15, 23, 42, .55); }
+.install-dialog-card { position: relative; padding: 28px; text-align: center; }
+.install-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  border: 0;
+  background: transparent;
+  font-size: 26px;
+  cursor: pointer;
+  color: #64748b;
+}
+.install-icon {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 12px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  background: #2563eb;
+  color: white;
+  font-size: 30px;
+  font-weight: 800;
+}
+.install-dialog h2 { margin: 8px 0; }
+.install-dialog p { color: #64748b; }
+.install-button { width: 100%; justify-content: center; margin-top: 12px; }
+.ios-install-help {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #eff6ff;
+  color: #1e3a8a;
+  text-align: left;
+}
+
+.season2-overview {
+  margin-bottom: 24px;
+  padding: 24px;
+  border-color: rgba(79, 70, 229, 0.14);
+  background: linear-gradient(135deg, var(--bg-secondary), var(--primary-glow));
+  box-shadow: var(--shadow-md);
+}
+
+.season2-overview > p,
+.season2-help {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-top: 10px;
+}
+
+.season2-season-end {
+  font-weight: 600;
+  color: var(--text-secondary) !important;
+}
+
+.season2-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(240px, 1fr);
+  gap: 24px;
+}
+
+.season2-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.season2-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: linear-gradient(145deg, var(--bg-secondary), var(--bg-tertiary));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.season2-stat-label,
+.season2-stat-detail {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.season2-stat-label {
+  font-weight: 600;
+}
+
+.season2-stat-value {
+  color: var(--text-primary);
+  font-size: 1.45rem;
+  line-height: 1.2;
+}
+
+.season2-toolbar {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.season2-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 160px;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.season2-section-title {
+  margin-bottom: 8px;
+}
+
+.season2-months {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.season2-month-card,
+.season2-slot {
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background-color: var(--bg-secondary);
+  padding: 16px;
+}
+
+.season2-month-card {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.season2-month-card:hover {
+  border-color: var(--primary-color);
+  transform: translateY(-2px);
+}
+
+.season2-month-card > h3 {
+  margin-bottom: 12px;
+}
+
+.season2-slot + .season2-slot {
+  border-top: 1px solid var(--border-color);
+  border-radius: 0;
+  margin-top: 12px;
+  padding: 12px 0 0;
+}
+
+.season2-slot h4 {
+  margin-bottom: 6px;
+}
+
+.season2-slot-status,
+.season2-empty {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.season2-request-list,
+.season2-roster ol {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  padding-left: 20px;
+  margin: 8px 0;
+}
+
+.season2-winner {
+  color: var(--color-paid);
+  font-weight: 700;
+}
+
+.season2-admin-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.season2-admin-controls select {
+  flex: 1 1 190px;
+  min-width: 0;
+}
+
+.season2-roster {
+  align-self: start;
+}
+
+.season2-roster details {
+  margin-top: 12px;
+}
+
+.season2-roster summary {
+  color: var(--primary-color);
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 8px 0;
+}
+
+.season2-roster li {
+  margin-bottom: 6px;
+}
+
+.season2-page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.season2-page-heading h3 {
+  font-size: 1.35rem;
+  margin-bottom: 4px;
+}
+
+.season2-page-heading p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.season2-board-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.season2-board-actions button {
+  white-space: nowrap;
+}
+
+.season2-year-badge {
+  flex-shrink: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  padding: 8px 12px;
+  background: var(--bg-secondary);
+  color: var(--primary-color);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.season2-payment-card {
+  margin-bottom: 24px;
+  padding: 20px;
+}
+
+.season2-upi-form {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(150px, 1fr) minmax(110px, 0.7fr) auto;
+  align-items: end;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.season2-upi-form label,
+.season2-form label,
+.season2-member-picker,
+.season2-report-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.season2-upi-form input,
+.season2-upi-form select,
+.season2-form input,
+.season2-form select {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 9px 12px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.season2-pay-button {
+  min-height: 42px;
+  justify-content: center;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.season2-pay-button.is-disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.season2-upi-id {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.season2-upi-id strong {
+  color: var(--text-primary);
+  letter-spacing: 0.02em;
+}
+
+.season2-page-heading,
+.season2-payment-layout,
+.season2-member-picker {
+  flex-shrink: 0;
+}
+
+.season2-table-wrapper {
+  width: 100%;
+  overflow: auto;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--bg-secondary);
+  box-shadow: var(--shadow-sm);
+  -webkit-overflow-scrolling: touch;
+}
+
+.season2-data-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.88rem;
+}
+
+.season2-board-table {
+  min-width: 1120px;
+}
+
+.season2-data-table th,
+.season2-data-table td {
+  padding: 11px 13px;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.season2-data-table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.season2-data-table tbody tr:hover td {
+  background-color: var(--bg-tertiary);
+}
+
+.season2-data-table tbody tr:last-child td,
+.season2-data-table tfoot td {
+  border-bottom: 0;
+}
+
+.season2-data-table .season2-member-id {
+  color: var(--primary-color);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.season2-data-table .season2-member-name {
+  min-width: 155px;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.season2-data-table .season2-total-cell {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.season2-data-table .season2-total-row td {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.season2-data-table .status-paid,
+.season2-ledger-item.status-paid {
+  background: var(--color-paid-bg);
+  color: var(--color-paid);
+}
+
+.season2-data-table .status-partial,
+.season2-ledger-item.status-partial {
+  background: var(--color-partial-bg);
+  color: var(--color-partial);
+}
+
+.season2-data-table .status-due,
+.season2-ledger-item.status-due {
+  background: var(--color-due-bg);
+  color: var(--color-due);
+}
+
+.season2-data-table .season2-empty-row {
+  padding: 24px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.season2-payment-layout {
+  display: grid;
+  grid-template-columns: minmax(270px, 0.8fr) minmax(0, 1.6fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.season2-form {
+  display: grid;
+  gap: 10px;
+  padding: 20px;
+}
+
+.season2-form[hidden] {
+  display: none !important;
+}
+
+.season2-form h3 {
+  margin-bottom: 4px;
+}
+
+.season2-form button {
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.season2-payment-history {
+  min-width: 0;
+  padding: 20px;
+}
+
+.season2-payment-history .season2-table-wrapper {
+  margin-top: 12px;
+}
+
+.season2-member-picker,
+.season2-report-picker {
+  width: min(100%, 420px);
+  margin-bottom: 20px;
+}
+
+.season2-profile-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 0;
+  padding: 18px 20px;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--bg-secondary);
+}
+
+.season2-profile-header span {
+  color: var(--primary-color);
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+}
+
+.season2-member-contact {
+  margin: -4px 0 12px;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.season2-profile-actions {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.season2-profile-editor {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 18px;
+}
+
+.season2-profile-editor[hidden] {
+  display: none !important;
+}
+
+.season2-profile-editor label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.season2-profile-editor input,
+.season2-whatsapp-reminder textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.season2-profile-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.season2-whatsapp-reminder {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 16px;
+  border: 1px solid var(--color-paid-border);
+  border-radius: 12px;
+  background: var(--color-paid-bg);
+}
+
+.season2-whatsapp-reminder label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.season2-whatsapp-reminder textarea {
+  min-height: 60px;
+  resize: vertical;
+}
+
+.season2-whatsapp-reminder .btn-primary {
+  justify-content: center;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.season2-ledger-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.season2-ledger-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+}
+
+.season2-ledger-item strong {
+  color: var(--text-primary);
+}
+
+.season2-profile-history {
+  margin-top: 16px;
+  padding: 20px;
+}
+
+.season2-profile-history h3 {
+  margin-bottom: 12px;
+}
+
+.season2-payment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.season2-payment-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.season2-payment-item strong {
+  flex-shrink: 0;
+  color: var(--text-primary);
+}
+
+.season2-report-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-bottom: 14px;
 }
 
 /* Sidebar Overlay backdrop default (desktop hidden) */
@@ -1462,6 +2142,54 @@ body.guest-mode .lot-table td:last-child {
    MOBILE & TABLET RESPONSIVE STYLES
    ========================================================================== */
 @media (max-width: 768px) {
+  .season2-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .season2-payment-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .season2-upi-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .season2-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .season2-ledger-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .season2-page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .season2-board-actions {
+    width: 100%;
+  }
+
+  .season2-board-actions button {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .season2-whatsapp-reminder {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .season2-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .season2-filter,
+  .season2-filter select {
+    width: 100%;
+  }
+
   /* Layout adjustments */
   .sidebar {
     position: fixed;
@@ -1505,6 +2233,32 @@ body.guest-mode .lot-table td:last-child {
     padding: 0 16px;
     height: 60px;
     gap: 12px;
+  }
+
+  .header-actions {
+    gap: 8px;
+  }
+
+  .header-title-area h2 {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .season-switcher {
+    min-height: 38px;
+    padding: 4px 8px;
+  }
+
+  .season-switcher label {
+    display: none;
+  }
+
+  .season-switcher select {
+    min-width: 0;
+    width: 104px;
+    padding-right: 16px;
+    font-size: 0.82rem;
   }
 
   .mobile-menu-btn {
@@ -1687,6 +2441,167 @@ body.guest-mode .lot-table td:last-child {
 }
 
 @media (max-width: 480px) {
+  .season2-overview,
+  .season2-payment-card,
+  .season2-payment-history,
+  .season2-form {
+    padding: 16px;
+  }
+
+  .season2-upi-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .season2-upi-id {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .season2-ledger-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .season2-report-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .season2-report-actions button {
+    justify-content: center;
+  }
+
+  .season2-profile-edit-actions {
+    flex-direction: column;
+  }
+
+  .season2-profile-edit-actions button,
+  .season2-profile-actions button,
+  .season2-whatsapp-reminder .btn-primary {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .season2-stat-grid {
+    gap: 10px;
+  }
+
+  .season2-stat-card {
+    padding: 14px;
+  }
+
+  /* Modern, compact Season 2 workspace */
+  .sidebar {
+    width: 248px;
+    background: #0f172a;
+    border-right: 0;
+  }
+  .sidebar-header { border-bottom: 1px solid rgba(255,255,255,.08); }
+  .sidebar-title { color: #fff; }
+  .sidebar-menu { gap: 6px; }
+  .menu-item { color: #94a3b8; border-radius: 10px; }
+  .menu-item:hover { background: rgba(255,255,255,.07); color: #fff; }
+  .menu-item.active { background: #2563eb; box-shadow: none; }
+  .main-content { background: #f6f8fb; }
+  .top-header {
+    height: 68px;
+    background: rgba(255,255,255,.96);
+    border-bottom: 1px solid #e5e7eb;
+    box-shadow: none;
+  }
+  .header-title-area h2 { color: #0f172a; font-size: 1.15rem; }
+  .view-container { padding: 20px 24px 32px; }
+  .app-view { max-width: 1600px; margin: 0 auto; }
+  .season2-page-heading,
+  .season2-toolbar,
+  .history-card,
+  .season2-payment-card,
+  .season2-payment-history,
+  .season2-form,
+  .season2-overview {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(15,23,42,.04);
+  }
+  .season2-page-heading { margin-bottom: 16px; padding: 18px 20px; }
+  .season2-page-heading h3,
+  .season2-section-title { color: #0f172a; }
+  .season2-page-heading p,
+  .season2-help { color: #64748b; }
+  .season2-stat-grid { gap: 12px; }
+  .season2-stat-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: none;
+  }
+  .season2-stat-value { color: #0f172a; }
+  .season2-table-wrapper {
+    background: #fff;
+    border: 1px solid #dfe3e8;
+    border-radius: 10px;
+    box-shadow: none;
+    overflow: auto;
+  }
+  .season2-data-table {
+    min-width: 720px;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: .88rem;
+  }
+  .season2-data-table th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #f8fafc;
+    color: #475569;
+    border-bottom: 1px solid #dfe3e8;
+    border-right: 1px solid #edf0f3;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+  .season2-data-table td {
+    color: #334155;
+    border-bottom: 1px solid #edf0f3;
+    border-right: 1px solid #edf0f3;
+    background: #fff;
+  }
+  .season2-data-table tbody tr:hover td { background: #f8fafc; }
+  .season2-board-table th:first-child,
+  .season2-board-table td:first-child { position: sticky; left: 0; z-index: 3; }
+  .season2-board-table th:first-child { z-index: 4; }
+  .btn-primary,
+  .btn-secondary {
+    border-radius: 8px;
+    min-height: 38px;
+    font-weight: 650;
+  }
+  .custom-select,
+  .season2-form input,
+  .season2-form select { border-radius: 8px; }
+  .season2-month-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(15,23,42,.04);
+  }
+  .season2-layout { grid-template-columns: minmax(0, 1fr) 270px; }
+  @media (max-width: 900px) {
+    .sidebar { width: 280px; }
+    .main-content { background: #f6f8fb; }
+    .view-container { padding: 14px 12px 24px; }
+    .top-header { height: 62px; }
+    .season2-layout { grid-template-columns: 1fr; }
+  }
+
+  .season2-stat-value {
+    font-size: 1.2rem;
+  }
+
+  .season2-months {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .profile-summary-grid {
     grid-template-columns: 1fr;
   }

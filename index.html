@@ -4,6 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>KL2 Kuri Manager</title>
+  <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
   
   <!-- CSS Styles -->
   <link rel="stylesheet" href="css/style.css">
@@ -85,28 +91,25 @@
       </div>
       
       <nav class="sidebar-menu">
-        <a class="menu-item active" data-view="board">
-          <i class="fas fa-table"></i> Kuri Board
+        <a class="menu-item active" data-view="season2-board" data-season="2027">
+          <i class="fas fa-table"></i> Contribution Board
         </a>
-        <a class="menu-item" data-view="quick-entry">
-          <i class="fas fa-bolt"></i> Quick Entry
-        </a>
-        <a class="menu-item" data-view="members">
+        <a class="menu-item" data-view="season2-members" data-season="2027">
           <i class="fas fa-user-circle"></i> Member Profiles
         </a>
-        <a class="menu-item" data-view="lots">
+        <a class="menu-item" data-view="season2-lots" data-season="2027">
           <i class="fas fa-trophy"></i> Lot Management
         </a>
-        <a class="menu-item" data-view="dashboard">
+        <a class="menu-item" data-view="season2-dashboard" data-season="2027">
           <i class="fas fa-chart-pie"></i> Dashboard
         </a>
-        <a class="menu-item" data-view="reports">
+        <a class="menu-item" data-view="season2-reports" data-season="2027">
           <i class="fas fa-file-invoice-dollar"></i> Reports
         </a>
-        <a class="menu-item" data-view="settings">
+        <a class="menu-item" data-view="settings" data-season="all">
           <i class="fas fa-cog"></i> Backup & Settings
         </a>
-        <a class="menu-item logout-btn" id="btn-logout">
+        <a class="menu-item logout-btn" id="btn-logout" data-season="all">
           <i class="fas fa-sign-out-alt"></i> Logout
         </a>
       </nav>
@@ -131,6 +134,12 @@
           <h2 id="active-view-title">Excel Kuri Board</h2>
         </div>
         <div class="header-actions">
+          <div class="season-switcher">
+            <label for="season-select"><i class="fas fa-calendar-alt"></i> Season</label>
+            <select id="season-select" aria-label="Select Kuri season">
+              <option value="2027">Season 2 (2027)</option>
+            </select>
+          </div>
           <button id="btn-toggle-theme" class="btn-icon" title="Toggle Light/Dark Theme">
             <i class="fas fa-sun"></i>
           </button>
@@ -383,7 +392,107 @@
           </div>
         </div>
 
-        <!-- ==================== VIEW 5: DASHBOARD ==================== -->
+        <!-- ==================== VIEW: SEASON 2 BOOKINGS ==================== -->
+        <div id="season2-board-view" class="app-view">
+          <div class="season2-page-heading">
+            <div>
+              <h3>Season 2 Contribution Board</h3>
+              <p>Monthly member contributions for January–December 2027.</p>
+            </div>
+            <div class="season2-board-actions">
+              <button id="season2-board-download-image" class="btn-secondary" type="button">
+                <i class="fas fa-image"></i> Download table image
+              </button>
+              <button id="season2-board-pay-now" class="btn-primary" type="button">Pay contribution</button>
+            </div>
+          </div>
+          <div class="season2-table-wrapper">
+            <table id="season2-board-table" class="season2-data-table season2-board-table">
+              <thead id="season2-board-head"></thead>
+              <tbody id="season2-board-body"></tbody>
+              <tfoot id="season2-board-foot"></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <div id="season2-members-view" class="app-view">
+          <div class="season2-page-heading">
+            <div>
+              <h3>Season 2 Member Profiles</h3>
+              <p>View payments, contribution status, due amount, and lot information.</p>
+            </div>
+          </div>
+          <label class="season2-member-picker">
+            <span>Select member</span>
+            <select id="season2-profile-member" class="custom-select">
+              <option value="">Choose a registered member</option>
+            </select>
+          </label>
+          <div id="season2-member-profile"></div>
+        </div>
+
+        <div id="season2-lots-view" class="app-view">
+          <div class="season2-page-heading">
+            <div>
+              <h3>Season 2 Lot Management</h3>
+              <p>Review booking requests, confirm sole requests, or draw between eligible members.</p>
+            </div>
+            <span class="season2-year-badge">₹12,000 per lot</span>
+          </div>
+          <div id="season2-lot-stats" class="season2-stat-grid"></div>
+          <div class="season2-table-wrapper">
+            <table class="season2-data-table">
+              <thead><tr><th>Month</th><th>Lot</th><th>Booking requests</th><th>Winner</th><th>Payout</th><th>Action</th></tr></thead>
+              <tbody id="season2-lot-table"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="season2-dashboard-view" class="app-view">
+          <div class="season2-page-heading">
+            <div>
+              <h3>Season 2 Dashboard</h3>
+              <p>Collection, dues, payout, and draw progress for the 2027 season.</p>
+            </div>
+          </div>
+          <div id="season2-dashboard-stats" class="season2-stat-grid"></div>
+          <div class="season2-table-wrapper">
+            <table class="season2-data-table">
+              <thead><tr><th>Month</th><th>Collected</th><th>Target</th><th>Lot payouts</th><th>Running balance</th></tr></thead>
+              <tbody id="season2-month-summary"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="season2-reports-view" class="app-view">
+          <div class="season2-page-heading">
+            <div>
+              <h3>Season 2 Reports</h3>
+              <p>Export 2027 contribution and lot records.</p>
+            </div>
+            <label class="season2-report-picker">
+              <span>Report</span>
+              <select id="season2-report-type" class="custom-select">
+                <option value="contributions">Member contributions</option>
+                <option value="dues">Outstanding dues</option>
+                <option value="payments">Payment history</option>
+                <option value="lots">Lot drawing history</option>
+              </select>
+            </label>
+          </div>
+          <div class="season2-report-actions">
+            <button id="season2-report-csv" class="btn-secondary" type="button">Export CSV</button>
+            <button id="season2-report-pdf" class="btn-primary" type="button">Export PDF</button>
+          </div>
+          <div class="season2-table-wrapper">
+            <table class="season2-data-table">
+              <thead id="season2-report-head"></thead>
+              <tbody id="season2-report-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ==================== VIEW 10: DASHBOARD ==================== -->
         <div id="dashboard-view" class="app-view">
           <div class="dashboard-grid">
             <div class="stat-card">
@@ -467,7 +576,7 @@
           </div>
         </div>
 
-        <!-- ==================== VIEW 6: REPORTS ==================== -->
+        <!-- ==================== VIEW 11: REPORTS ==================== -->
         <div id="reports-view" class="app-view">
           <div class="reports-layout">
             <div class="report-controls">
@@ -501,7 +610,7 @@
           </div>
         </div>
 
-        <!-- ==================== VIEW 7: BACKUP & SETTINGS ==================== -->
+        <!-- ==================== VIEW 12: BACKUP & SETTINGS ==================== -->
         <div id="settings-view" class="app-view">
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
             
@@ -655,7 +764,21 @@
     </div>
   </div>
 
+  <dialog id="install-dialog" class="install-dialog">
+    <div class="install-dialog-card">
+      <button id="install-close" class="install-close" aria-label="Close">&times;</button>
+      <div class="install-icon">KL</div>
+      <h2>Install KL2 Kuri Manager</h2>
+      <p id="install-description">Add the app to your device for quick access.</p>
+      <div id="ios-install-help" class="ios-install-help" hidden>
+        On iPhone/iPad: tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>.
+      </div>
+      <button id="install-button" class="btn-primary install-button">Install App</button>
+    </div>
+  </dialog>
+
   <!-- Main JS Modules -->
+  <script src="js/install.js"></script>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>

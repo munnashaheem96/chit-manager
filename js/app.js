@@ -1,7 +1,6 @@
 import { db, auth } from "./firebase.js";
 import { collection, onSnapshot, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-import { checkAndSeed } from "./seedData.js";
 import { initBoard, renderBoard } from "./board.js";
 import { initQuickEntry } from "./payments.js";
 import { initMembers, showMemberProfile } from "./members.js";
@@ -9,22 +8,43 @@ import { initLots } from "./lots.js";
 import { initDashboard } from "./dashboard.js";
 import { initReports } from "./reports.js";
 import { exportBackupJSON, importBackupJSON } from "./export.js";
+import {
+  ensureSeason2Seeded,
+  initSeason2Board,
+  initSeason2Members,
+  initSeason2Lots,
+  initSeason2Dashboard,
+  initSeason2Reports
+} from "./season2.js";
 
 // Global Cache States
 let globalMembers = [];
 let globalLedgers = [];
 let globalLots = [];
+let season2Members = [];
+let season2Bookings = [];
+let season2Ledgers = [];
+let season2Payments = [];
 
 let membersLoaded = false;
 let ledgersLoaded = false;
 let lotsLoaded = false;
+let season2MembersLoaded = false;
+let season2BookingsLoaded = false;
+let season2LedgersLoaded = false;
+let season2PaymentsLoaded = false;
 
-let activeView = "board"; // Default home view
+let activeView = "season2-board";
+let activeSeason = "2027";
 
 // Auth & Listener Tracking States
 let unsubscribeMembers = null;
 let unsubscribeLedgers = null;
 let unsubscribeLots = null;
+let unsubscribeSeason2Members = null;
+let unsubscribeSeason2Bookings = null;
+let unsubscribeSeason2Ledgers = null;
+let unsubscribeSeason2Payments = null;
 let isInitialized = false;
 
 // Export globally for inline editing input references
@@ -37,6 +57,7 @@ window.renderKuriBoard = () => {
 
 document.addEventListener("DOMContentLoaded", async () => {
   setupNavigation();
+  setupSeasonSelector();
   setupTheme();
   setupConnectionIndicator();
   setupBackupRestore();
@@ -87,10 +108,12 @@ function setupAuthListeners() {
           if (user.isAnonymous) {
             if (statusEl) statusEl.textContent = "Loading Guest Dashboard...";
           } else {
-            // 1. Run Seeding check
-            await checkAndSeed(db, (msg) => {
-              if (statusEl) statusEl.textContent = msg;
-            });
+            try {
+              await ensureSeason2Seeded(db);
+            } catch (error) {
+              console.error("Season 2 initialization error:", error);
+              showToast(`Season 2 initialization failed: ${error.message}`, "error");
+            }
           }
 
           // 2. Attach Firestore Realtime Listeners
@@ -108,15 +131,27 @@ function setupAuthListeners() {
       if (unsubscribeMembers) { unsubscribeMembers(); unsubscribeMembers = null; }
       if (unsubscribeLedgers) { unsubscribeLedgers(); unsubscribeLedgers = null; }
       if (unsubscribeLots) { unsubscribeLots(); unsubscribeLots = null; }
+      if (unsubscribeSeason2Members) { unsubscribeSeason2Members(); unsubscribeSeason2Members = null; }
+      if (unsubscribeSeason2Bookings) { unsubscribeSeason2Bookings(); unsubscribeSeason2Bookings = null; }
+      if (unsubscribeSeason2Ledgers) { unsubscribeSeason2Ledgers(); unsubscribeSeason2Ledgers = null; }
+      if (unsubscribeSeason2Payments) { unsubscribeSeason2Payments(); unsubscribeSeason2Payments = null; }
 
       // 2. Clear state variables
       membersLoaded = false;
       ledgersLoaded = false;
       lotsLoaded = false;
+      season2MembersLoaded = false;
+      season2BookingsLoaded = false;
+      season2LedgersLoaded = false;
+      season2PaymentsLoaded = false;
       isInitialized = false;
       globalMembers = [];
       globalLedgers = [];
       globalLots = [];
+      season2Members = [];
+      season2Bookings = [];
+      season2Ledgers = [];
+      season2Payments = [];
 
       // 3. Update visibility
       if (appContainer) appContainer.style.display = "none";
@@ -270,10 +305,59 @@ function setupRealtimeListeners() {
     console.error("Lots listener error:", err);
     showToast(`Real-time Sync Error (Lots): ${err.message}`, "error");
   });
+
+  unsubscribeSeason2Members = onSnapshot(collection(db, "season2Members"), (snap) => {
+    season2Members = [];
+    snap.forEach(document => season2Members.push(document.data()));
+    season2MembersLoaded = true;
+    checkInitialLoadComplete(loader);
+  }, (err) => {
+    console.error("Season 2 members listener error:", err);
+    showToast(`Real-time Sync Error (Season 2 Members): ${err.message}`, "error");
+    season2MembersLoaded = true;
+    checkInitialLoadComplete(loader);
+  });
+
+  unsubscribeSeason2Bookings = onSnapshot(collection(db, "season2Bookings"), (snap) => {
+    season2Bookings = [];
+    snap.forEach(document => season2Bookings.push({ id: document.id, ...document.data() }));
+    season2BookingsLoaded = true;
+    checkInitialLoadComplete(loader);
+  }, (err) => {
+    console.error("Season 2 bookings listener error:", err);
+    showToast(`Real-time Sync Error (Season 2 Bookings): ${err.message}`, "error");
+    season2BookingsLoaded = true;
+    checkInitialLoadComplete(loader);
+  });
+
+  unsubscribeSeason2Ledgers = onSnapshot(collection(db, "season2Ledgers"), (snap) => {
+    season2Ledgers = [];
+    snap.forEach(document => season2Ledgers.push(document.data()));
+    season2LedgersLoaded = true;
+    checkInitialLoadComplete(loader);
+  }, (err) => {
+    console.error("Season 2 ledger listener error:", err);
+    showToast(`Real-time Sync Error (Season 2 Ledger): ${err.message}`, "error");
+    season2LedgersLoaded = true;
+    checkInitialLoadComplete(loader);
+  });
+
+  unsubscribeSeason2Payments = onSnapshot(collection(db, "season2Payments"), (snap) => {
+    season2Payments = [];
+    snap.forEach(document => season2Payments.push({ id: document.id, ...document.data() }));
+    season2PaymentsLoaded = true;
+    checkInitialLoadComplete(loader);
+  }, (err) => {
+    console.error("Season 2 payments listener error:", err);
+    showToast(`Real-time Sync Error (Season 2 Payments): ${err.message}`, "error");
+    season2PaymentsLoaded = true;
+    checkInitialLoadComplete(loader);
+  });
 }
 
 function checkInitialLoadComplete(loader) {
-  if (membersLoaded && ledgersLoaded && lotsLoaded) {
+  if (membersLoaded && ledgersLoaded && lotsLoaded && season2MembersLoaded && season2BookingsLoaded &&
+    season2LedgersLoaded && season2PaymentsLoaded) {
     // Hide loader
     if (loader) {
       loader.style.opacity = "0";
@@ -297,6 +381,16 @@ function renderActiveView() {
     initMembers(db, globalMembers, globalLedgers, globalLots);
   } else if (activeView === "lots") {
     initLots(db, globalMembers, globalLedgers, globalLots);
+  } else if (activeView === "season2-board") {
+    initSeason2Board(season2Members, season2Ledgers, season2Bookings);
+  } else if (activeView === "season2-members") {
+    initSeason2Members(db, season2Members, season2Ledgers, season2Payments, season2Bookings);
+  } else if (activeView === "season2-lots") {
+    initSeason2Lots(db, season2Members, season2Bookings);
+  } else if (activeView === "season2-dashboard") {
+    initSeason2Dashboard(season2Members, season2Ledgers, season2Bookings);
+  } else if (activeView === "season2-reports") {
+    initSeason2Reports(season2Members, season2Ledgers, season2Payments, season2Bookings);
   } else if (activeView === "dashboard") {
     initDashboard(db, globalMembers, globalLedgers, globalLots);
   } else if (activeView === "reports") {
@@ -307,8 +401,6 @@ function renderActiveView() {
 // Setup Single Page App tab navigation
 function setupNavigation() {
   const menuItems = document.querySelectorAll(".menu-item");
-  const views = document.querySelectorAll(".app-view");
-  const viewTitle = document.getElementById("active-view-title");
 
   menuItems.forEach(item => {
     item.addEventListener("click", (e) => {
@@ -316,30 +408,56 @@ function setupNavigation() {
       
       const viewName = item.dataset.view;
       if (!viewName) return;
-
-      activeView = viewName;
-
-      // Toggle active link
-      menuItems.forEach(mi => mi.classList.remove("active"));
-      item.classList.add("active");
-
-      // Toggle visible view
-      views.forEach(v => {
-        v.classList.remove("active");
-        if (v.id === `${viewName}-view`) {
-          v.classList.add("active");
-        }
-      });
-
-      // Update Header Title
-      if (viewTitle) {
-        viewTitle.textContent = item.textContent.trim();
-      }
-
-      // Render view
-      renderActiveView();
+      navigateToView(viewName);
     });
   });
+}
+
+function setupSeasonSelector() {
+  const seasonSelect = document.getElementById("season-select");
+  if (!seasonSelect) return;
+
+  seasonSelect.addEventListener("change", () => {
+    applySeasonSelection(seasonSelect.value);
+  });
+  applySeasonSelection(activeSeason);
+}
+
+function applySeasonSelection(season) {
+  if (season !== "2027") return;
+
+  activeSeason = season;
+  localStorage.setItem("kuriActiveSeason", season);
+
+  document.querySelectorAll(".sidebar-menu .menu-item").forEach((item) => {
+    const itemSeason = item.dataset.season || "all";
+    item.hidden = itemSeason !== "all" && itemSeason !== season;
+  });
+
+  const seasonSelect = document.getElementById("season-select");
+  if (seasonSelect) seasonSelect.value = season;
+  navigateToView("season2-board");
+}
+
+function navigateToView(viewName) {
+  const menuItems = document.querySelectorAll(".menu-item");
+  const selectedItem = Array.from(menuItems).find(item => item.dataset.view === viewName);
+  if (!selectedItem || selectedItem.hidden) return;
+
+  activeView = viewName;
+  menuItems.forEach(item => item.classList.toggle("active", item === selectedItem));
+
+  document.querySelectorAll(".app-view").forEach(view => {
+    view.classList.toggle("active", view.id === `${viewName}-view`);
+  });
+
+  const viewTitle = document.getElementById("active-view-title");
+  if (viewTitle) viewTitle.textContent = selectedItem.textContent.trim();
+
+  if (membersLoaded && ledgersLoaded && lotsLoaded && season2MembersLoaded && season2BookingsLoaded &&
+    season2LedgersLoaded && season2PaymentsLoaded) {
+    renderActiveView();
+  }
 }
 
 // Light & Dark theme toggle
@@ -348,7 +466,7 @@ function setupTheme() {
   if (!btnTheme) return;
 
   // Read saved theme
-  const savedTheme = localStorage.getItem("kuriTheme") || "dark";
+  const savedTheme = localStorage.getItem("kuriTheme") || "light";
   if (savedTheme === "light") {
     document.body.classList.add("light-mode");
     btnTheme.innerHTML = `<i class="fas fa-moon"></i>`;
