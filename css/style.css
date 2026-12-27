@@ -2273,14 +2273,26 @@ body.guest-mode .lot-table td:last-child {
    MOBILE & TABLET RESPONSIVE STYLES
    ========================================================================== */
 .season2-mobile-board-tools,
-.season2-mobile-months { display: none; }
+.season2-mobile-months,
+.season2-mobile-bottom-spacer { display: none; }
 
 .mobile-bottom-nav { display: none; }
 
 @media (max-width: 768px) {
   body { overflow: hidden; }
   .main-content { width: 100%; min-width: 0; }
-  .view-container { width: 100%; min-width: 0; overflow-x: hidden; padding-bottom: 104px; }
+  .view-container {
+    width: 100%;
+    min-width: 0;
+    overflow-x: hidden;
+    padding-bottom: 0;
+  }
+  .app-view.active { height: auto; min-height: 100%; overflow: visible; }
+  .season2-mobile-bottom-spacer {
+    display: block;
+    height: 96px;
+    flex: 0 0 96px;
+  }
   .season2-mobile-board-tools {
     display: grid;
     gap: 10px;
@@ -2304,6 +2316,7 @@ body.guest-mode .lot-table td:last-child {
     font: 600 14px 'Outfit', sans-serif;
   }
   .season2-mobile-months { display: grid; gap: 12px; }
+  .season2-mobile-bottom-spacer { display: block; }
   .season2-mobile-month-box {
     background: #fff;
     border: 1px solid #e2e8f0;
@@ -2700,7 +2713,7 @@ body.guest-mode .lot-table td:last-child {
   .header-title-area { min-width: 0; flex: 1; }
   .header-title-area h2 { font-size: 1rem; }
   .season-switcher { display: none; }
-  .view-container { padding: 10px 8px 104px; }
+  .view-container { padding: 10px 8px 0; }
   .season2-page-heading { padding: 14px; border-radius: 10px; }
   .season2-page-heading h3 { font-size: 1.1rem; }
   .season2-page-heading p { font-size: .82rem; line-height: 1.35; }
