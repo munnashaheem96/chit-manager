@@ -15,7 +15,7 @@ import {
   initSeason2Lots,
   initSeason2Dashboard,
   initSeason2Reports
-} from "./season2.js";
+} from "./season2.js?v=lot-v2";
 
 // Global Cache States
 let globalMembers = [];

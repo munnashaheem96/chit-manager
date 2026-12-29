@@ -1,4 +1,4 @@
-const CACHE = "kl2-kuri-v1";
+const CACHE = "kl2-kuri-lot-v2";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(["./", "./index.html", "./manifest.webmanifest", "./icon.svg"])));

@@ -15,11 +15,11 @@ const MONTHS = [
 ];
 
 const MEMBERS = [
-  "VAZI 2", "Sinan PK 1", "Munna 3", "Safu 4", "Sinan PK 3", "Sinan PK 5",
+  "Vazim 1", "Sinan PK 1", "Munna 3", "Safu 4", "Sinan PK 3", "Sinan PK 5",
   "Shibil PK 1", "Munna 1", "Safuwan Pootham 1", "Zinan 3", "Zinan 4", "Aslam 2",
   "Munna 2", "Manaf 1", "Shahzin", "Midlaj 3", "Safu 3", "Midlaj 2",
   "Manaf 2", "Safu 5", "Sinan PK 4", "Sinan PK 2", "Midlaj 1", "Aseeb 1",
-  "Aslam 1", "Safu 1", "Sherbin", "Vazim", "Aseeb 3", "Aseeb 2",
+  "Aslam 1", "Safu 1", "Sherbin", "Vazim 2", "Aseeb 3", "Aseeb 2",
   "Zinan 1", "Shibil PK 2", "Zinan 2", "Safwan Pootham 2", "Sajad", "Safu 2"
 ];
 
@@ -81,10 +81,37 @@ export async function ensureSeason2Seeded(db) {
       lotsPerMonth: 3,
       prizePayout: LOT_PAYOUT,
       seeded: true,
-      schemaVersion: 6
+      schemaVersion: 7
     };
 
-    if (settingsSnap.exists() && settings.schemaVersion >= 6) return;
+    if (settingsSnap.exists() && settings.schemaVersion >= 7) {
+      const bookingSnapshots = [];
+      for (const bookingRef of getBookingRefs(db)) {
+        bookingSnapshots.push(await transaction.get(bookingRef));
+      }
+
+      transaction.set(settingsRef, settingsData, { merge: true });
+      bookingSnapshots.forEach((bookingSnap) => {
+        if (bookingSnap.exists()) return;
+
+        const [year, monthNumberText, lotNumberText] = bookingSnap.id.split("-");
+        const monthIndex = Number(monthNumberText) - 1;
+        const lotNumber = Number(lotNumberText);
+        if (!MONTHS[monthIndex] || ![1, 2, 3].includes(lotNumber)) return;
+        const requests = bookingRequests(MONTHS[monthIndex])[lotNumber - 1] || [];
+        transaction.set(bookingSnap.ref, {
+          seasonId: SEASON_ID,
+          year: YEAR,
+          month: MONTHS[monthIndex],
+          monthNumber: monthIndex + 1,
+          lotNumber,
+          requestMemberIds: requests,
+          winnerMemberId: null,
+          drawnAt: null
+        });
+      });
+      return;
+    }
 
     if (settingsSnap.exists()) {
       const ledgerRefs = MEMBERS.map((_, index) => doc(db, "season2Ledgers", memberId(index)));
@@ -287,7 +314,7 @@ async function confirmSingleBooking(db, booking) {
 }
 
 export function initSeason2(db, members, bookings) {
-  const memberList = [...members].sort((a, b) => a.serialNo - b.serialNo);
+  const memberList = sortMembersById(members);
   const bookingMap = new Map(bookings.map((booking) => [booking.id, booking]));
   const container = document.getElementById("season2-months");
   const roster = document.getElementById("season2-members");
@@ -371,10 +398,19 @@ export function initSeason2(db, members, bookings) {
       if (requests.length > 0) {
         const requestList = document.createElement("ul");
         requestList.className = "season2-request-list";
-        requests.forEach((memberId) => {
-          const member = memberById.get(memberId);
+        const requestedMembers = requests
+          .map((memberId) => memberById.get(memberId))
+          .filter(Boolean);
+        const unknownRequests = requests.filter((memberId) => !memberById.has(memberId));
+        sortMembersById(requestedMembers).forEach((member) => {
           const requestItem = document.createElement("li");
-          requestItem.textContent = member ? `${member.id} — ${member.name}` : memberId;
+          requestItem.textContent = `${member.id} — ${member.name}`;
+          if (member.id === booking.winnerMemberId) requestItem.classList.add("season2-winner");
+          requestList.appendChild(requestItem);
+        });
+        unknownRequests.forEach((memberId) => {
+          const requestItem = document.createElement("li");
+          requestItem.textContent = memberId;
           if (memberId === booking.winnerMemberId) requestItem.classList.add("season2-winner");
           requestList.appendChild(requestItem);
         });
@@ -582,10 +618,55 @@ function populateMemberSelect(select, members, placeholder) {
   if (!select) return;
   const selected = select.value;
   select.replaceChildren(new Option(placeholder, ""));
-  members.forEach((member) => {
+  sortMembersById(members).forEach((member) => {
     select.appendChild(new Option(`${member.id} — ${member.name}`, member.id));
   });
   if (members.some((member) => member.id === selected)) select.value = selected;
+}
+
+function sortMembersById(members) {
+  return [...members].sort((a, b) => {
+    const personA = getMemberPersonSortKey(a);
+    const personB = getMemberPersonSortKey(b);
+    const nameDifference = personA.base.localeCompare(personB.base, undefined, { sensitivity: "base" });
+    if (nameDifference !== 0) return nameDifference;
+    if (personA.slot !== personB.slot) return personA.slot - personB.slot;
+    return String(a.id || "").localeCompare(String(b.id || ""), undefined, { numeric: true });
+  });
+}
+
+function getMemberPersonSortKey(member) {
+  const name = String(member?.name || "").trim();
+  const match = name.match(/^(.*?)\s+(\d+)$/);
+  if (!match) return { base: name || String(member?.id || ""), slot: 0 };
+  return { base: match[1].trim(), slot: Number(match[2]) || 0 };
+}
+
+function sortPaymentsByMember(payments, memberById) {
+  return [...payments].sort((a, b) => {
+    const memberA = memberById.get(a.memberId);
+    const memberB = memberById.get(b.memberId);
+    if (memberA && memberB) {
+      const personA = getMemberPersonSortKey(memberA);
+      const personB = getMemberPersonSortKey(memberB);
+      const nameDifference = personA.base.localeCompare(personB.base, undefined, { sensitivity: "base" });
+      if (nameDifference !== 0) return nameDifference;
+      if (personA.slot !== personB.slot) return personA.slot - personB.slot;
+    } else if (memberA) {
+      return -1;
+    } else if (memberB) {
+      return 1;
+    }
+
+    const idDifference = String(a.memberId || "").localeCompare(
+      String(b.memberId || ""),
+      undefined,
+      { numeric: true }
+    );
+    if (idDifference !== 0) return idDifference;
+
+    return String(b.paymentDate || "").localeCompare(String(a.paymentDate || ""));
+  });
 }
 
 async function addSeason2Payment(db, member, month, amount, paymentDate, note) {
@@ -656,8 +737,7 @@ export function initSeason2Board(db, members, ledgers, bookings, payments = []) 
 
       const memberList = document.createElement("div");
       memberList.className = "season2-mobile-member-list";
-      [...members]
-        .sort((a, b) => a.serialNo - b.serialNo)
+      sortMembersById(members)
         .forEach((member) => {
           const ledger = ledgerMap.get(member.id) || emptyLedger(member.id);
           const paid = Number(ledger[month]) || 0;
@@ -701,7 +781,7 @@ export function initSeason2Board(db, members, ledgers, bookings, payments = []) 
         if (currentFullyPaid && duesMonthIndex < MONTHS.length - 1) duesMonthIndex += 1;
 
         const duesMonth = MONTHS[duesMonthIndex];
-        const duesRows = members.map((member) => {
+        const duesRows = sortMembersById(members).map((member) => {
           const ledger = ledgerMapForExport(member.id);
           const paid = Number(ledger[duesMonth]) || 0;
           return {
@@ -744,7 +824,7 @@ export function initSeason2Board(db, members, ledgers, bookings, payments = []) 
   });
   head.appendChild(headerRow);
 
-  [...members].sort((a, b) => a.serialNo - b.serialNo).forEach((member) => {
+  sortMembersById(members).forEach((member) => {
     const ledger = ledgerMap.get(member.id) || emptyLedger(member.id);
     const row = document.createElement("tr");
     appendCell(row, member.id, "season2-member-id");
@@ -856,7 +936,7 @@ export function initSeason2Payments(db, members, payments) {
 
   const memberById = new Map(members.map((member) => [member.id, member]));
   historyBody.replaceChildren();
-  [...payments].sort((a, b) => (b.paymentDate || "").localeCompare(a.paymentDate || "")).forEach((payment) => {
+  sortPaymentsByMember(payments, memberById).forEach((payment) => {
     const row = document.createElement("tr");
     appendCell(row, payment.paymentDate);
     const member = memberById.get(payment.memberId);
@@ -1127,6 +1207,9 @@ export function initSeason2Lots(db, members, bookings) {
 
   const memberById = new Map(members.map((member) => [member.id, member]));
   const bookingMap = new Map(bookings.map((booking) => [booking.id, booking]));
+  const priorWinners = new Set(bookings
+    .map((booking) => booking.winnerMemberId)
+    .filter(Boolean));
   const completed = bookings.filter((booking) => booking.winnerMemberId).length;
   const waiting = bookings.filter((booking) =>
     !booking.winnerMemberId && (booking.requestMemberIds || []).length > 1
@@ -1149,39 +1232,94 @@ export function initSeason2Lots(db, members, bookings) {
       appendCell(row, month);
       appendCell(row, `Lot ${lotNumber}`);
       const requests = booking.requestMemberIds || [];
-      appendCell(row, requests.map((memberId) => {
-        const member = memberById.get(memberId);
-        return member ? `${member.id} — ${member.name}` : memberId;
-      }).join(", ") || "No bookings");
+      const requestedMembers = requests
+        .map((memberId) => memberById.get(memberId))
+        .filter(Boolean);
+      const unknownRequests = requests.filter((memberId) => !memberById.has(memberId));
+      const requestLabels = [
+        ...sortMembersById(requestedMembers).map((member) => `${member.id} — ${member.name}`),
+        ...unknownRequests
+      ];
+      appendCell(row, requestLabels.join(", ") || "No bookings");
       const winner = memberById.get(booking.winnerMemberId);
       appendCell(row, winner ? `${winner.id} — ${winner.name}` : "Pending");
       appendCell(row, winner ? formatCurrency(booking.payoutAmount || LOT_PAYOUT) : "—");
 
       const actionCell = document.createElement("td");
-      if (canManage && !winner && requests.length > 0) {
-        const action = document.createElement("button");
-        action.type = "button";
-        action.className = requests.length === 1 ? "btn-secondary" : "btn-primary";
-        action.textContent = requests.length === 1 ? "Confirm booking" : "Draw winner";
-        action.addEventListener("click", async () => {
-          action.disabled = true;
-          try {
-            const winnerId = requests.length === 1
-              ? await confirmSingleBooking(db, booking)
-              : await drawBooking(db, booking);
-            const selectedWinner = memberById.get(winnerId);
-            showToast(`${selectedWinner ? selectedWinner.name : winnerId} confirmed for ${month} Lot ${lotNumber}.`, "success");
-          } catch (error) {
-            console.error("Season 2 lot confirmation failed:", error);
-            showToast(`Lot could not be confirmed: ${error.message}`, "error");
-            action.disabled = false;
-          }
-        });
-        actionCell.appendChild(action);
-      } else if (!winner) {
-        actionCell.textContent = "No requests";
-      } else {
+      if (canManage && !winner) {
+        const controls = document.createElement("div");
+        controls.className = "season2-lot-actions";
+
+        const eligibleMembers = sortMembersById(members).filter((member) =>
+          !requests.includes(member.id) &&
+          !priorWinners.has(member.id)
+        );
+        if (eligibleMembers.length > 0) {
+          const memberSelect = document.createElement("select");
+          memberSelect.className = "custom-select season2-lot-member-select";
+          memberSelect.setAttribute("aria-label", `Add booking for ${month} Lot ${lotNumber}`);
+          memberSelect.appendChild(new Option("Add member...", ""));
+          eligibleMembers.forEach((member) => {
+            memberSelect.appendChild(new Option(`${member.id} — ${member.name}`, member.id));
+          });
+
+          const addButton = document.createElement("button");
+          addButton.type = "button";
+          addButton.className = "btn-secondary season2-lot-action-button";
+          addButton.textContent = "Add booking";
+          addButton.addEventListener("click", async () => {
+            const memberId = memberSelect.value;
+            if (!memberId) {
+              showToast("Select a member to add a booking.", "error");
+              memberSelect.focus();
+              return;
+            }
+            addButton.disabled = true;
+            memberSelect.disabled = true;
+            try {
+              await addBooking(db, booking, memberId);
+              const member = memberById.get(memberId);
+              showToast(`${member ? member.name : memberId} added to ${month} Lot ${lotNumber}.`, "success");
+            } catch (error) {
+              console.error("Season 2 lot booking failed:", error);
+              showToast(`Booking could not be added: ${error.message}`, "error");
+              addButton.disabled = false;
+              memberSelect.disabled = false;
+            }
+          });
+          controls.append(memberSelect, addButton);
+        }
+
+        if (requests.length > 0) {
+          const action = document.createElement("button");
+          action.type = "button";
+          action.className = requests.length === 1 ? "btn-secondary season2-lot-action-button" : "btn-primary season2-lot-action-button";
+          action.textContent = requests.length === 1 ? "Confirm booking" : "Draw winner";
+          action.addEventListener("click", async () => {
+            action.disabled = true;
+            try {
+              const winnerId = requests.length === 1
+                ? await confirmSingleBooking(db, booking)
+                : await drawBooking(db, booking);
+              const selectedWinner = memberById.get(winnerId);
+              showToast(`${selectedWinner ? selectedWinner.name : winnerId} confirmed for ${month} Lot ${lotNumber}.`, "success");
+            } catch (error) {
+              console.error("Season 2 lot confirmation failed:", error);
+              showToast(`Lot could not be confirmed: ${error.message}`, "error");
+              action.disabled = false;
+            }
+          });
+          controls.appendChild(action);
+        }
+
+        if (controls.childElementCount === 0) {
+          controls.textContent = "No eligible members";
+        }
+        actionCell.appendChild(controls);
+      } else if (winner) {
         actionCell.textContent = "Confirmed";
+      } else {
+        actionCell.textContent = "Manager login required";
       }
       row.appendChild(actionCell);
       tableBody.appendChild(row);
@@ -1248,7 +1386,7 @@ function getSeason2Report(reportType, members, ledgers, payments, bookings) {
   const currentMonth = getCurrentSeasonMonth();
 
   if (reportType === "dues") {
-    const rows = members.map((member) => {
+    const rows = sortMembersById(members).map((member) => {
       const ledger = ledgerMap.get(member.id) || {};
       let due = 0;
       const overdue = [];
@@ -1266,8 +1404,7 @@ function getSeason2Report(reportType, members, ledgers, payments, bookings) {
   }
 
   if (reportType === "payments") {
-    const rows = [...payments]
-      .sort((a, b) => (a.paymentDate || "").localeCompare(b.paymentDate || ""))
+    const rows = sortPaymentsByMember(payments, memberById)
       .map((payment) => [
         payment.paymentDate || "",
         payment.memberId,
@@ -1284,10 +1421,26 @@ function getSeason2Report(reportType, members, ledgers, payments, bookings) {
       .sort((a, b) => (a.monthNumber || 0) - (b.monthNumber || 0) || a.lotNumber - b.lotNumber)
       .map((booking) => {
         const winner = memberById.get(booking.winnerMemberId);
-        const requestNames = (booking.requestMemberIds || []).map((memberId) => {
-          const member = memberById.get(memberId);
-          return member ? member.name : memberId;
-        }).join(", ");
+        const requestNames = (booking.requestMemberIds || [])
+          .map((memberId) => {
+            const member = memberById.get(memberId);
+            return member || { id: memberId, name: memberId };
+          })
+          .sort((a, b) => {
+            if (!memberById.has(a.id) && !memberById.has(b.id)) {
+              return String(a.id || "").localeCompare(String(b.id || ""), undefined, { numeric: true });
+            }
+            if (!memberById.has(a.id)) return 1;
+            if (!memberById.has(b.id)) return -1;
+            const personA = getMemberPersonSortKey(a);
+            const personB = getMemberPersonSortKey(b);
+            const nameDifference = personA.base.localeCompare(personB.base, undefined, { sensitivity: "base" });
+            if (nameDifference !== 0) return nameDifference;
+            if (personA.slot !== personB.slot) return personA.slot - personB.slot;
+            return String(a.id || "").localeCompare(String(b.id || ""), undefined, { numeric: true });
+          })
+          .map((member) => member.name)
+          .join(", ");
         return [
           booking.month,
           `Lot ${booking.lotNumber}`,
@@ -1300,7 +1453,7 @@ function getSeason2Report(reportType, members, ledgers, payments, bookings) {
     return { title: "Lot drawing history", headers: ["Month", "Lot", "Requests", "Winner", "Payout", "Drawn at"], rows };
   }
 
-  const rows = members.map((member) => {
+  const rows = sortMembersById(members).map((member) => {
     const ledger = ledgerMap.get(member.id) || emptyLedger(member.id);
     return [
       member.id,

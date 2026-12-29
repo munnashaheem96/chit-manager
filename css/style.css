@@ -1991,6 +1991,28 @@ body.guest-mode .lot-table td:last-child {
   border-bottom: 0;
 }
 
+.season2-lot-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 360px;
+}
+
+.season2-lot-member-select {
+  min-width: 205px;
+  max-width: 205px;
+  height: 38px;
+  padding: 7px 10px;
+  font-size: 0.82rem;
+}
+
+.season2-lot-action-button {
+  min-height: 38px;
+  padding: 8px 10px;
+  white-space: nowrap;
+  font-size: 0.82rem;
+}
+
 .season2-data-table .season2-member-id {
   color: var(--primary-color);
   font-family: 'JetBrains Mono', monospace;
